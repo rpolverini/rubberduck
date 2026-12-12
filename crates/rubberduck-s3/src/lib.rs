@@ -66,6 +66,9 @@ impl S3Backend {
     /// Builds the client. Does not touch the network; the first call to a method does.
     pub fn connect(cfg: &S3Config, secret_access_key: &str) -> Result<Self> {
         cfg.validate()?;
+        // Process-wide HTTP transport, signer and executor defaults; the first call wins.
+        static INIT: std::sync::Once = std::sync::Once::new();
+        INIT.call_once(opendal::install_default);
         if secret_access_key.is_empty() {
             return Err(Error::Invalid("secret key is empty".into()));
         }
@@ -78,7 +81,7 @@ impl S3Backend {
             // Only the credentials the user typed: never ~/.aws or the instance metadata service.
             .disable_config_load()
             .disable_ec2_metadata();
-        let op = Operator::new(builder).map_err(map_err)?.finish();
+        let op = Operator::new(builder).map_err(map_err)?;
         Ok(Self { op })
     }
 }
@@ -195,11 +198,19 @@ impl Backend for S3Backend {
             return Err(Error::Invalid("refusing to delete the whole bucket".into()));
         }
         if key.ends_with('/') {
-            self.op
-                .delete_with(&key)
+            // S3 has no recursive delete: list everything below, then delete in batches.
+            let mut paths: Vec<String> = self
+                .op
+                .list_with(&key)
                 .recursive(true)
                 .await
-                .map_err(map_err)
+                .map_err(map_err)?
+                .into_iter()
+                .map(|e| e.path().to_string())
+                .filter(|p| *p != key)
+                .collect();
+            paths.push(key); // the folder marker itself, if any
+            self.op.delete_iter(paths).await.map_err(map_err)
         } else {
             self.op.delete(&key).await.map_err(map_err)
         }

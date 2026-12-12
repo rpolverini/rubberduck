@@ -11,7 +11,7 @@ rubberduck-core = { path = "../rubberduck-core" }
 async-trait = "0.1"
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["fs", "io-util"] }
-opendal = { version = "0.57.0", default-features = false, features = ["services-s3", "reqwest-rustls-tls"] }
+opendal = { version = "0.60", default-features = false, features = ["services-s3", "http-transport-reqwest-rustls", "reqsign-rustcrypto", "executors-tokio"] }
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
