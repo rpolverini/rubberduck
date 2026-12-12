@@ -1,0 +1,38 @@
+:root { color-scheme: light dark; --bg: #fff; --fg: #1d1d1f; --muted: #6e6e73; --line: #d8d8dc; --accent: #d99a00; --side: #f4f4f6; }
+@media (prefers-color-scheme: dark) { :root { --bg: #1c1c1e; --fg: #f2f2f7; --muted: #98989f; --line: #3a3a3c; --side: #242426; } }
+* { box-sizing: border-box; }
+body { margin: 0; display: flex; height: 100vh; font: 14px system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+aside { width: 220px; padding: 12px; background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+h1 { font-size: 15px; margin: 4px 0 8px; }
+#connections { list-style: none; margin: 0; padding: 0; flex: 1; overflow: auto; }
+#connections li { display: flex; align-items: center; gap: 4px; }
+#connections li button.name { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#connections li.active button.name { border-color: var(--accent); }
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 12px; position: relative; }
+#browser { flex: 1; min-height: 0; overflow: auto; }
+#welcome { color: var(--muted); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+#crumbs button { border: 0; background: none; padding: 2px 4px; color: var(--accent); cursor: pointer; }
+#crumbs span { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td.name { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.num { text-align: right; }
+td.row-actions { text-align: right; }
+td.name button { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; font: inherit; }
+button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: progress; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #000; }
+button.danger:hover { border-color: #d22; color: #d22; }
+#status { margin: 8px 0 0; min-height: 1.4em; color: var(--muted); }
+#status.error { color: #d22; }
+#mkdir-form { display: flex; gap: 6px; margin-bottom: 8px; }
+#mkdir-form input { flex: 1; }
+dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); min-width: 360px; }
+dialog form { display: flex; flex-direction: column; gap: 8px; }
+dialog label { display: flex; flex-direction: column; gap: 2px; }
+input { font: inherit; padding: 5px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); }
+menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin: 4px 0 0; }
+.hint { color: var(--muted); font-size: 12px; margin: 0; }
+body.dragging main::after { content: "Drop to upload here"; position: absolute; inset: 8px; display: grid; place-items: center; border: 2px dashed var(--accent); border-radius: 10px; background: color-mix(in srgb, var(--bg) 80%, transparent); font-size: 18px; pointer-events: none; }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RubberDuck</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside>
+    <h1>RubberDuck</h1>
+    <ul id="connections"></ul>
+    <button id="new-conn" type="button">+ New connection</button>
+  </aside>
+  <main>
+    <section id="welcome"><p>Pick a connection, or create one.</p></section>
+    <section id="browser" hidden>
+      <header>
+        <nav id="crumbs" aria-label="Path"></nav>
+        <div class="actions">
+          <button id="up" type="button">Upload</button>
+          <button id="mkdir" type="button">New folder</button>
+          <button id="refresh" type="button">Refresh</button>
+          <button id="disconnect" type="button">Disconnect</button>
+        </div>
+      </header>
+      <form id="mkdir-form" hidden>
+        <input id="mkdir-name" placeholder="Folder name" autocomplete="off" required>
+        <button type="submit">Create</button>
+        <button id="mkdir-cancel" type="button">Cancel</button>
+      </form>
+      <table>
+        <thead><tr><th>Name</th><th class="num">Size</th><th>Modified</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" hidden>This folder is empty. Drop files here to upload.</p>
+    </section>
+    <p id="status" role="status"></p>
+  </main>
+
+  <dialog id="conn-dialog">
+    <form id="conn-form" method="dialog">
+      <h2>New S3 connection</h2>
+      <label>Name <input name="name" required autocomplete="off"></label>
+      <label>Endpoint <input name="endpoint" placeholder="https://s3.example.com" required autocomplete="off"></label>
+      <label>Region <input name="region" value="us-east-1" required autocomplete="off"></label>
+      <label>Bucket <input name="bucket" required autocomplete="off"></label>
+      <label>Access key ID <input name="access_key_id" required autocomplete="off"></label>
+      <label>Secret access key <input name="secret_access_key" type="password" required autocomplete="off"></label>
+      <p class="hint">The secret is stored in your system keychain, never in a file.</p>
+      <menu>
+        <button id="conn-cancel" type="button">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </menu>
+    </form>
+  </dialog>
+</body>
+</html>

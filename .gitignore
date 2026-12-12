@@ -1,0 +1,12 @@
+target/
+src-tauri/gen/
+# secrets and local config: never commit
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.duck
+*.cyberduckprofile
+rclone.conf
+.DS_Store
