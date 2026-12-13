@@ -54,7 +54,25 @@ impl S3Config {
                 )));
             }
         }
+        validate_bucket(&self.bucket)
+    }
+}
+
+/// S3 bucket naming rules (3-63 chars; lowercase letters, digits, `-` and `.`; starts and
+/// ends with a letter or digit). Names are case-sensitive on the server, so `Personal` is not `personal`.
+fn validate_bucket(name: &str) -> Result<()> {
+    let ok = (3..=63).contains(&name.len())
+        && name
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-' || c == '.')
+        && name.starts_with(|c: char| c.is_ascii_alphanumeric())
+        && name.ends_with(|c: char| c.is_ascii_alphanumeric());
+    if ok {
         Ok(())
+    } else {
+        Err(Error::Invalid(
+            "bucket names are 3-63 characters: lowercase letters, digits, '-' and '.' (e.g. 'personal')".into(),
+        ))
     }
 }
 
@@ -87,6 +105,9 @@ impl S3Backend {
 }
 
 fn map_err(e: opendal::Error) -> Error {
+    if e.to_string().contains("NoSuchBucket") {
+        return Error::NotFound("bucket not found: check its name (it is case-sensitive)".into());
+    }
     match e.kind() {
         ErrorKind::NotFound => Error::NotFound(e.to_string()),
         ErrorKind::PermissionDenied => Error::Denied(e.to_string()),
@@ -233,7 +254,7 @@ mod tests {
         S3Config {
             endpoint: endpoint.into(),
             region: "garage".into(),
-            bucket: "b".into(),
+            bucket: "my-bucket".into(),
             access_key_id: "GK1".into(),
         }
     }
@@ -247,6 +268,24 @@ mod tests {
         assert!(cfg("s3.example.com").validate().is_err());
         assert!(cfg("https://").validate().is_err());
         assert!(cfg("https://a b").validate().is_err());
+    }
+
+    #[test]
+    fn bucket_rules() {
+        for ok in ["personal", "my-bucket.1", "abc"] {
+            assert!(validate_bucket(ok).is_ok(), "{ok}");
+        }
+        for bad in [
+            "Personal",
+            "ab",
+            "-abc",
+            "abc-",
+            "a_b_c",
+            "has space",
+            &"a".repeat(64),
+        ] {
+            assert!(validate_bucket(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

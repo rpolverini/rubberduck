@@ -10,6 +10,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::list_connections,
             commands::save_connection,
+            commands::update_connection,
             commands::delete_connection,
             commands::connect,
             commands::disconnect,

@@ -49,6 +49,8 @@ pub struct NewConnection {
     name: String,
     #[serde(flatten)]
     cfg: S3Config,
+    /// Required when creating; when editing, empty means "keep the stored secret".
+    #[serde(default)]
     secret_access_key: String,
 }
 
@@ -80,6 +82,28 @@ pub fn save_connection(app: AppHandle, input: NewConnection) -> Res<Saved> {
         return Err(e);
     }
     Ok(saved)
+}
+
+#[tauri::command]
+pub fn update_connection(app: AppHandle, id: String, input: NewConnection) -> Res<Saved> {
+    input.cfg.validate().map_err(|e| e.to_string())?;
+    if input.name.trim().is_empty() {
+        return Err("name is empty".into());
+    }
+    let store = store(&app)?;
+    let mut all = store.load()?;
+    let saved = all
+        .iter_mut()
+        .find(|c| c.id == id)
+        .ok_or("unknown connection")?;
+    saved.name = input.name.trim().into();
+    saved.cfg = input.cfg;
+    let updated = saved.clone();
+    store.save_all(&all)?;
+    if !input.secret_access_key.is_empty() {
+        connections::set_secret(&id, &input.secret_access_key)?;
+    }
+    Ok(updated)
 }
 
 #[tauri::command]

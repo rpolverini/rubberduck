@@ -3,7 +3,7 @@ const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 const $ = (id) => document.getElementById(id);
 
-const state = { conns: [], activeId: null, dir: '' };
+const state = { conns: [], activeId: null, dir: '', editingId: null };
 
 function say(msg, isError = false) {
   const el = $('status');
@@ -48,9 +48,11 @@ function renderConnections() {
     ...state.conns.map((c) => {
       const open = el('button', { type: 'button', className: 'name', textContent: c.name, title: `${c.endpoint}/${c.bucket}` });
       open.addEventListener('click', () => openConnection(c.id));
+      const edit = el('button', { type: 'button', textContent: '✎', title: 'Edit connection' });
+      edit.addEventListener('click', () => openForm(c));
       const del = el('button', { type: 'button', className: 'danger', textContent: '×', title: 'Remove connection' });
       del.addEventListener('click', () => removeConnection(c));
-      return el('li', { className: c.id === state.activeId ? 'active' : '' }, open, del);
+      return el('li', { className: c.id === state.activeId ? 'active' : '' }, open, edit, del);
     }),
   );
 }
@@ -150,17 +152,33 @@ async function loadConnections() {
   renderConnections();
 }
 
-$('new-conn').addEventListener('click', () => $('conn-dialog').showModal());
+// One dialog for both creating and editing. When editing, a blank secret keeps the stored one.
+function openForm(conn) {
+  const form = $('conn-form');
+  form.reset();
+  state.editingId = conn ? conn.id : null;
+  $('conn-title').textContent = conn ? 'Edit connection' : 'New S3 connection';
+  $('conn-secret').required = !conn;
+  $('conn-secret').placeholder = conn ? 'Leave blank to keep the current one' : '';
+  if (conn) {
+    for (const k of ['name', 'endpoint', 'region', 'bucket', 'access_key_id']) form.elements[k].value = conn[k];
+  }
+  $('conn-dialog').showModal();
+}
+
+$('new-conn').addEventListener('click', () => openForm(null));
 $('conn-cancel').addEventListener('click', () => $('conn-dialog').close());
 $('conn-form').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   const input = Object.fromEntries(new FormData(ev.target));
-  const saved = await run('Saving…', () => invoke('save_connection', { input }));
+  const id = state.editingId;
+  const saved = await run('Saving…', () => (id ? invoke('update_connection', { id, input }) : invoke('save_connection', { input })));
   if (!saved) return;
-  ev.target.reset();
   $('conn-dialog').close();
+  // The open session still uses the old settings: close it so the next click reconnects with the new ones.
+  if (id && id === state.activeId) await disconnect();
   await loadConnections();
-  say('');
+  say(id ? 'Connection updated' : '');
 });
 
 $('up').addEventListener('click', async () => {

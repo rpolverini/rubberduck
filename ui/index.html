@@ -41,13 +41,13 @@
 
   <dialog id="conn-dialog">
     <form id="conn-form" method="dialog">
-      <h2>New S3 connection</h2>
+      <h2 id="conn-title">New S3 connection</h2>
       <label>Name <input name="name" required autocomplete="off"></label>
       <label>Endpoint <input name="endpoint" placeholder="https://s3.example.com" required autocomplete="off"></label>
       <label>Region <input name="region" value="us-east-1" required autocomplete="off"></label>
       <label>Bucket <input name="bucket" required autocomplete="off"></label>
       <label>Access key ID <input name="access_key_id" required autocomplete="off"></label>
-      <label>Secret access key <input name="secret_access_key" type="password" required autocomplete="off"></label>
+      <label>Secret access key <input id="conn-secret" name="secret_access_key" type="password" required autocomplete="off"></label>
       <p class="hint">The secret is stored in your system keychain, never in a file.</p>
       <menu>
         <button id="conn-cancel" type="button">Cancel</button>
